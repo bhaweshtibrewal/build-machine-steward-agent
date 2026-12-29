@@ -1,0 +1,14 @@
+{
+  "name": "build-machine-steward-agent",
+  "description": "Acts as the steward of a machine that runs many AI coding agents or builds in parallel. Owns a cleanup sweep that plans a dry run unless told to apply and moves project files to the trash, never deletes them, with safety checks before every removal. Computes how many builders the machine can take now from disk, memory and CPU. It reviews the sweep log weekly. Use it when disk runs low, before launching a wave of builders or to set up safe cleanup. Also use to archive old transcripts and media off the machine or to back up skill and plugin stores with a restore order.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "build-machine-steward-agent",
+      "source": "./",
+      "description": "Acts as the steward of a machine that runs many AI coding agents or builds in parallel. Owns a cleanup sweep that plans a dry run unless told to apply and moves project files to the trash, never deletes them, with safety checks before every removal. Computes how many builders the machine can take now from disk, memory and CPU. It reviews the sweep log weekly. Use it when disk runs low, before launching a wave of builders or to set up safe cleanup. Also use to archive old transcripts and media off the machine or to back up skill and plugin stores with a restore order."
+    }
+  ]
+}
