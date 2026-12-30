@@ -1,6 +1,6 @@
 {
   "description": "Build Machine Steward Agent: AI build machine maintenance agent, a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It owns a cleanup sweep that plans a dry run unless told to apply and moves project files to the trash, never deletes them, with safety checks before every removal. Apache-2.0.",
-  "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
+  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/build-machine-steward-agent/",
   "topics": [
     "build-machine",
     "disk-cleanup",
