@@ -1,6 +1,6 @@
 {
   "name": "build-machine-steward-agent",
-  "description": "Acts as the steward of a machine that runs many AI coding agents or builds in parallel. Owns a cleanup sweep that plans a dry run unless told to apply and moves project files to the trash, never deletes them, with safety checks before every removal. Computes how many builders the machine can take now from disk, memory and CPU. It reviews the sweep log weekly. Use it when disk runs low, before launching a wave of builders or to set up safe cleanup. Also use to archive old transcripts and media off the machine or to back up skill and plugin stores with a restore order.",
+  "description": "Use when a machine that runs coding agents is short of disk, memory or both: the disk is almost full, you need to know how many builders it can take right now, a sweep skipped things and you want to know why or old transcripts and media must move off safely. Also for a cleanup sweep of finished worktrees and temporary browser profiles and for backing up skills and plugins so the machine can be rebuilt. Dry run first, a reason on every line, nothing unmerged or in use is touched. Not for deciding which agent gets which task (use agent-fleet-dispatcher-agent) or the daily company checks (use operations-manager-agent).",
   "owner": {
     "name": "Bhawesh Tibrewal"
   },
@@ -8,7 +8,7 @@
     {
       "name": "build-machine-steward-agent",
       "source": "./",
-      "description": "Acts as the steward of a machine that runs many AI coding agents or builds in parallel. Owns a cleanup sweep that plans a dry run unless told to apply and moves project files to the trash, never deletes them, with safety checks before every removal. Computes how many builders the machine can take now from disk, memory and CPU. It reviews the sweep log weekly. Use it when disk runs low, before launching a wave of builders or to set up safe cleanup. Also use to archive old transcripts and media off the machine or to back up skill and plugin stores with a restore order."
+      "description": "Use when a machine that runs coding agents is short of disk, memory or both: the disk is almost full, you need to know how many builders it can take right now, a sweep skipped things and you want to know why or old transcripts and media must move off safely. Also for a cleanup sweep of finished worktrees and temporary browser profiles and for backing up skills and plugins so the machine can be rebuilt. Dry run first, a reason on every line, nothing unmerged or in use is touched. Not for deciding which agent gets which task (use agent-fleet-dispatcher-agent) or the daily company checks (use operations-manager-agent)."
     }
   ]
 }

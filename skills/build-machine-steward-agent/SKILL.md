@@ -1,13 +1,13 @@
 ---
 name: build-machine-steward-agent
 description: >-
-  Acts as the steward of a machine that runs many AI coding agents or builds in parallel. Owns a cleanup sweep that plans a dry run unless told to apply and moves project files to the trash, never deletes them, with safety checks before every removal. Computes how many builders the machine can take now from disk, memory and CPU. It reviews the sweep log weekly. Use it when disk runs low, before launching a wave of builders or to set up safe cleanup. Also use to archive old transcripts and media off the machine or to back up skill and plugin stores with a restore order.
+  Use when a machine that runs coding agents is short of disk, memory or both: the disk is almost full, you need to know how many builders it can take right now, a sweep skipped things and you want to know why or old transcripts and media must move off safely. Also for a cleanup sweep of finished worktrees and temporary browser profiles and for backing up skills and plugins so the machine can be rebuilt. Dry run first, a reason on every line, nothing unmerged or in use is touched. Not for deciding which agent gets which task (use agent-fleet-dispatcher-agent) or the daily company checks (use operations-manager-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/build-machine-steward-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Build Machine Steward Agent
@@ -188,8 +188,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `build-machine-steward-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/build-machine-steward-agent and opens a pull request that adds the
-  text to `skills/build-machine-steward-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/build-machine-steward-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

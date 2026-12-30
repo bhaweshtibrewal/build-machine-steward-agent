@@ -1,25 +1,71 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Build Machine Steward Agent: Keep a parallel-build machine healthy with dry-run cleanups. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Build Machine Steward Agent: Keep a parallel-build machine healthy with dry-run cleanups. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Build Machine Steward Agent: AI build machine maintenance agent
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/build-machine-steward-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/build-machine-steward-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/build-machine-steward-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/build-machine-steward-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/build-machine-steward-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/build-machine-steward-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/build-machine-steward-agent/SKILL.md)
+<h3>Free your disk when coding agents fill it, and lose nothing you still need.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/build-machine-steward-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[Install](#quick-install) · [MCP](#use-it-over-mcp) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: a dry run lists what would go and why two items are skipped, then the machine can take one more builder." width="100%"></picture></p>
 
 </div>
 
 **Build Machine Steward Agent** is a free, open-source AI agent skill. It keeps a parallel-build machine healthy with a dry-run-first cleanup sweep, a capacity figure and a weekly log review. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+## What it does
+
+<h3>Know how many builders fit</h3>
+
+<img align="right" src="assets/row-1.svg" alt="Know how many builders fit: quoted from the worked example" width="470">
+
+It takes the smallest of four limits and names the one that binds.
+
+<br clear="all">
+
+<h3>A reason on every skipped item</h3>
+
+<img align="right" src="assets/row-2.svg" alt="A reason on every skipped item: quoted from the worked example" width="470">
+
+Anything unmerged, dirty or in use is skipped and the line says why.
+
+<br clear="all">
+
+<h3>Worktrees go to the trash</h3>
+
+<img align="right" src="assets/row-3.svg" alt="Worktrees go to the trash: quoted from the worked example" width="470">
+
+Finished worktrees are moved to the trash and the branch is kept. A person empties it.
+
+<br clear="all">
+
+**What it won't do:** deciding which agent gets which task (use the [Agent Fleet Dispatcher Agent](https://github.com/bhaweshtibrewal/agent-fleet-dispatcher-agent)) or the daily company checks (use the [Operations Manager Agent](https://github.com/bhaweshtibrewal/operations-manager-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+The skill turns your coding agent into the steward of a busy build machine. It:
+
+1. Ships `sweep.py`: a cleanup sweep that is a dry run by default and moves project files to the trash instead of
+   deleting them.
+2. Runs safety checks before every removal, and again right before acting: exclusion list, open files and working
+   folders, dirty or unmerged worktrees and symlinks.
+3. Ships the fake-tree test that proves the sweep before it ever touches a real tree.
+4. Ships `capacity.py`: how many builders the machine can take now from disk, memory and CPU. It also names the limit that binds.
+5. Logs every sweep to CSV and reviews the log weekly.
+6. Archives old transcripts and media off the machine: copy, read each checksum back, ask again, then delete only
+   unchanged files.
+7. Backs up skill, plugin and machine-wide instruction stores into bare git repositories with a tested restore order.
+
+</details>
 
 ## Quick install
 
@@ -29,6 +75,17 @@ npx skills add bhaweshtibrewal/build-machine-steward-agent
 
 It works as a Claude skill and a Claude Code plugin. The routes for ChatGPT, Gemini, Codex, Cursor, GitHub Copilot
 and local agents are under [Use it with](#use-it-with). Every install route is under [Install](#install).
+
+## Quick start
+
+```bash
+python3 skills/build-machine-steward-agent/scripts/capacity.py --path ~/work
+python3 skills/build-machine-steward-agent/scripts/sweep.py --repo ~/work/app --temp-dir /tmp --exclude-file excludes.txt --log sweep-log.csv
+python3 skills/build-machine-steward-agent/scripts/sweep.py --repo ~/work/app --temp-dir /tmp --exclude-file excludes.txt --log sweep-log.csv --apply
+```
+
+Run the third line only after the dry run reads clean and the sweep has had a deletion-safety review. Tests:
+`python3 -I tests/run_all.py`.
 
 ## Use it over MCP
 
@@ -45,31 +102,38 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
+<details>
+<summary><b>First run, how it works and the rules it follows</b></summary>
 
-The skill turns your coding agent into the steward of a busy build machine. It:
+## First run
 
-1. Ships `sweep.py`: a cleanup sweep that is a dry run by default and moves project files to the trash instead of
-   deleting them.
-2. Runs safety checks before every removal, and again right before acting: exclusion list, open files and working
-   folders, dirty or unmerged worktrees and symlinks.
-3. Ships the fake-tree test that proves the sweep before it ever touches a real tree.
-4. Ships `capacity.py`: how many builders the machine can take now from disk, memory and CPU. It also names the limit that binds.
-5. Logs every sweep to CSV and reviews the log weekly.
-6. Archives old transcripts and media off the machine: copy, read each checksum back, ask again, then delete only
-   unchanged files.
-7. Backs up skill, plugin and machine-wide instruction stores into bare git repositories with a tested restore order.
+On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
+`.crew/build-machine-steward-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
+defaults. It measures your CPU, memory, disk and shell, then asks how many builders may run and which paths the sweep must never touch. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+variable names.
 
-## Quick start
+## How it works
 
-```bash
-python3 skills/build-machine-steward-agent/scripts/capacity.py --path ~/work
-python3 skills/build-machine-steward-agent/scripts/sweep.py --repo ~/work/app --temp-dir /tmp --exclude-file excludes.txt --log sweep-log.csv
-python3 skills/build-machine-steward-agent/scripts/sweep.py --repo ~/work/app --temp-dir /tmp --exclude-file excludes.txt --log sweep-log.csv --apply
-```
+1. The skill is one folder: `skills/build-machine-steward-agent/SKILL.md` plus 6 reference files that load only when a step needs them.
+2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
+3. It follows the written workflow step by step and asks only for what is missing.
+4. The skill is plain Markdown: no binary, no background process and no account.
 
-Run the third line only after the dry run reads clean and the sweep has had a deletion-safety review. Tests:
-`python3 -I tests/run_all.py`.
+## Rules it follows
+
+From `SKILL.md`, word for word:
+
+- **Dry run by default.** The sweep deletes only with `--apply`, and only after a passing dry run.
+- **Never delete a project file.** Project files go to the system trash. Only caches and temp files are deleted.
+- **Never empty the trash.** That is permanent deletion and belongs to a human.
+- **Never touch a path in use** or an excluded path. Never remove an unmerged or dirty worktree. Never delete a branch.
+- **Never follow a symlink** when removing. Remove the link itself.
+- Never clean global package-manager caches while any agent session might hold their lock. Propose it to a human.
+
+</details>
+
+<details>
+<summary><b>When to use it and example prompts</b></summary>
 
 ## When to use it
 
@@ -91,30 +155,10 @@ Old agent transcripts take 30 GB. Plan an archive to our storage that deletes no
 Back up our skills and plugins into bare git repositories and write the restore order.
 ```
 
-## How it works
+</details>
 
-1. The skill is one folder: `skills/build-machine-steward-agent/SKILL.md` plus 6 reference files that load only when a step needs them.
-2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
-3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
-
-## Rules it follows
-
-From `SKILL.md`, word for word:
-
-- **Dry run by default.** The sweep deletes only with `--apply`, and only after a passing dry run.
-- **Never delete a project file.** Project files go to the system trash. Only caches and temp files are deleted.
-- **Never empty the trash.** That is permanent deletion and belongs to a human.
-- **Never touch a path in use** or an excluded path. Never remove an unmerged or dirty worktree. Never delete a branch.
-- **Never follow a symlink** when removing. Remove the link itself.
-- Never clean global package-manager caches while any agent session might hold their lock. Propose it to a human.
-
-## First run
-
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/build-machine-steward-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It measures your CPU, memory, disk and shell, then asks how many builders may run and which paths the sweep must never touch. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
 
 ## Use it with
 
@@ -122,7 +166,7 @@ Build Machine Steward Agent is one folder in the open Agent Skills format (`skil
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install build-machine-steward-agent@xtarvrse-skills` or copy `skills/build-machine-steward-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install build-machine-steward-agent@bhaweshtibrewal` or copy `skills/build-machine-steward-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/build-machine-steward-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -145,15 +189,20 @@ mkdir -p ~/.agents/skills && cp -R build-machine-steward-agent/skills/build-mach
 
 Helper scripts run only where the agent can run code. The Gemini app and the Claude API give them no internet access.
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### What is Build Machine Steward Agent?
 
-Build Machine Steward Agent is a free, open-source AI agent skill published as part of Xtarvrse Skills. It keeps a parallel-build machine healthy with a dry-run-first cleanup sweep, a capacity figure and a weekly log review.
+Build Machine Steward Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It keeps a parallel-build machine healthy with a dry-run-first cleanup sweep, a capacity figure and a weekly log review.
 
 ### Is Build Machine Steward Agent a Claude skill?
 
-Yes. Build Machine Steward Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Build Machine Steward Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Build Machine Steward Agent work with ChatGPT and Gemini?
 
@@ -175,13 +224,18 @@ Run `npx skills add bhaweshtibrewal/build-machine-steward-agent`. The other rout
 
 Yes. It is licensed under Apache-2.0, so it can be used, changed and shared, in commercial work too.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install build-machine-steward-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install build-machine-steward-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -213,6 +267,11 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
+</details>
+
+<details>
+<summary><b>Repo layout and checks</b></summary>
+
 ## Repo layout
 
 ```text
@@ -226,7 +285,7 @@ tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/marketplace.json   single-plugin marketplace
 .github/workflows/check.yml       CI: lint, skill format check, tests, gitleaks
 CHANGELOG.md                      release notes
-assets/                           banner and social preview images
+assets/                           header, demo and social preview images
 llms.txt                          a short map of this repo for coding agents
 CITATION.cff                      how to cite this repo
 .github/repo-meta.json            GitHub description and topics
@@ -243,6 +302,8 @@ pip install skills-ref && agentskills validate skills/build-machine-steward-agen
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
 
 ## About the maker
 
@@ -262,4 +323,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`. To cite this repo, use `CITATION
 
 Build Machine Steward Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
