@@ -2,9 +2,11 @@
 
 All notable changes to Build machine steward are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.3.0
 
 - Added `references/parking-tools.md`: removing a tool or connection so it can come back.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
+- `tools/check_repo.py` is the crew's current copy.
 
 ## v0.2.0
 
