@@ -2,6 +2,10 @@
 
 All notable changes to Build machine steward are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Added `references/parking-tools.md`: removing a tool or connection so it can come back.
+
 ## v0.2.0
 
 - New README: what it does is shown first, with every earlier section kept below.

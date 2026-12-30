@@ -114,6 +114,9 @@ Run this before the first task in a project. On every later run, read the files 
 
 ## Archive and backup
 
+Before you remove a tool, plugin or connection, follow `references/parking-tools.md`: name the owner, save the settings,
+prove the restore, then remove.
+
 Follow `references/archive-and-backup.md`. Both are method only; use your own storage tool.
 
 - **Archive:** pack old transcripts and large media with a list of every file and its checksum, upload, read each
@@ -195,6 +198,7 @@ paths or secrets.
 
 ## References
 
+- `references/parking-tools.md`: removing a tool or connection so it can come back.
 - `scripts/capacity.py` and `scripts/sweep.py`: the tools.
 - `references/sweep-rules.md`: what may be cleared, the safety checks and the log row.
 - `references/capacity-formula.md`: the limits and their defaults.
