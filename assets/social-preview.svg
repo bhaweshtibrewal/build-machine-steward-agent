@@ -114,27 +114,27 @@
 <line x1="855.8" y1="373.9" x2="686.3" y2="364.5" stroke="#4FD8C6" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="707.0" y1="251.8" x2="686.3" y2="364.5" stroke="#4FD8C6" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="707.0" y1="251.8" x2="855.8" y2="373.9" stroke="#4FD8C6" stroke-opacity="0.35" stroke-width="1.2"/>
-<circle cx="686.3" cy="364.5" r="20" fill="url(#halo)"/>
+<circle cx="686.3" cy="364.5" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="686.3" cy="364.5" r="4.2" fill="#4FD8C6"/>
-<circle cx="686.3" cy="364.5" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="952.6" cy="198.7" r="20" fill="url(#halo)"/>
+<circle cx="686.3" cy="364.5" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="952.6" cy="198.7" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="952.6" cy="198.7" r="4.2" fill="#4FD8C6"/>
-<circle cx="952.6" cy="198.7" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="1057.1" cy="289.9" r="20" fill="url(#halo)"/>
+<circle cx="952.6" cy="198.7" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="1057.1" cy="289.9" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="1057.1" cy="289.9" r="4.2" fill="#4FD8C6"/>
-<circle cx="1057.1" cy="289.9" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="690.8" cy="457.1" r="20" fill="url(#halo)"/>
+<circle cx="1057.1" cy="289.9" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="690.8" cy="457.1" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="690.8" cy="457.1" r="4.2" fill="#4FD8C6"/>
-<circle cx="690.8" cy="457.1" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="840.6" cy="441.3" r="20" fill="url(#halo)"/>
+<circle cx="690.8" cy="457.1" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="840.6" cy="441.3" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="840.6" cy="441.3" r="4.2" fill="#4FD8C6"/>
-<circle cx="840.6" cy="441.3" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="855.8" cy="373.9" r="20" fill="url(#halo)"/>
+<circle cx="840.6" cy="441.3" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="855.8" cy="373.9" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="855.8" cy="373.9" r="4.2" fill="#4FD8C6"/>
-<circle cx="855.8" cy="373.9" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="707.0" cy="251.8" r="20" fill="url(#halo)"/>
+<circle cx="855.8" cy="373.9" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="707.0" cy="251.8" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="707.0" cy="251.8" r="4.2" fill="#4FD8C6"/>
-<circle cx="707.0" cy="251.8" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
+<circle cx="707.0" cy="251.8" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
 <circle cx="545.2" cy="315.6" r="0.7" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="505.5" cy="1.6" r="0.6" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="1030.8" cy="489.3" r="1.0" fill="#7C776E" fill-opacity=".5"/>
@@ -197,9 +197,9 @@
 <circle cx="1114.3" cy="500.3" r="0.7" fill="#7C776E" fill-opacity=".5"/>
 <rect width="1280" height="640" fill="url(#fade)"/>
 </g>
-<rect x="72" y="68" width="314" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
+<rect x="72" y="68" width="440" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
 <circle cx="89" cy="83" r="4.5" fill="#4FD8C6"/>
-<text x="103" y="88" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">XTARVRSE SKILLS  ·  OPERATIONS</text>
+<text x="103" y="88" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">BHAWESH TIBREWAL  ·  AI AGENT  ·  OPERATIONS</text>
 <text x="69" y="245" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="78" font-weight="700" letter-spacing="-2.3" fill="#F6F3EC">Build Machine</text>
 <text x="69" y="326" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="78" font-weight="700" letter-spacing="-2.3" fill="#F6F3EC">Steward Agent</text>
 <text x="72" y="383" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#B9B4AA">Keep a parallel-build machine healthy with dry-run</text>
