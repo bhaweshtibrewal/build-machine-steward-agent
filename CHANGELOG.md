@@ -2,6 +2,17 @@
 
 All notable changes to Build machine steward are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: the sweep deleted a hand edit in a build folder that git tracks (for example a committed `dist`). Such an edit makes the worktree dirty now, and a folder with tracked files is never deleted as a cache.
+- Fixed: a path with `~` on the exclusion list protected nothing. `~` and `$HOME` work now. Another spelling of the same folder counts. The run stops when the list is empty or names a path that does not exist.
+- Fixed: a worktree locked with `git worktree lock` was moved to the trash. So was a linked worktree that holds the main branch.
+- Fixed: when `git status` failed or the listing of open files came back empty, the worktree counted as clean and idle. Both are reasons to skip now.
+- Fixed: only the exclusion list and open files were checked again right before a removal, not git. All checks run twice now, as the text says.
+- Fixed: a build cache was removed while a process worked elsewhere in the same worktree. An open folder whose name holds an accent or a bracket counted as idle on some machines.
+- A folder that does not exist, a folder that is no git checkout or an unknown main branch stops the run with exit code 2. The sweep says how many worktrees and profiles it looked at.
+- `capacity.py` names a limit it could not read on this machine.
+
 ## v0.5.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.

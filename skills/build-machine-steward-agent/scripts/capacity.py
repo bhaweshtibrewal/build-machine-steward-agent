@@ -11,6 +11,9 @@ Usage:
   python3 capacity.py                      one line: builders this machine can take now: N (bound by <limit>)
   python3 capacity.py --json               the same figures as JSON
   python3 capacity.py --per-builder-gb 3.5 --cap 6 --path /work
+
+What it does not see: swap in use, the graphics card and what a running builder is about to take. A limit that cannot be
+read on this platform is named as not checked and does not lower the number.
 """
 import argparse
 import json
@@ -120,18 +123,32 @@ def main(argv=None):
     ap.add_argument("--cap", type=int, default=8)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.per_builder_gb <= 0 or a.disk_per_builder_gb <= 0:
+        ap.error("--per-builder-gb and --disk-per-builder-gb must be above 0")
+    unread = []
     cores = os.cpu_count() or 1
     try:
         load1 = os.getloadavg()[0]
     except (OSError, AttributeError):
         load1 = 0.0
-    disk_gb = shutil.disk_usage(a.path).free / GB
-    n, bound, detail, limits = compute(cores, load1, free_memory_gb(), disk_gb, a.reserve_gb, a.per_builder_gb,
+        unread.append("CPU load")
+    try:
+        disk_gb = shutil.disk_usage(a.path).free / GB
+    except OSError as exc:
+        print(f"disk space of {a.path} could not be read: {exc.strerror}", file=sys.stderr)
+        return 2
+    mem_gb = free_memory_gb()
+    if mem_gb is None:
+        unread.append("free memory")
+    n, bound, detail, limits = compute(cores, load1, mem_gb, disk_gb, a.reserve_gb, a.per_builder_gb,
                                        a.disk_floor_gb, a.disk_per_builder_gb, a.cap)
     if a.json:
-        print(json.dumps({"builders": n, "bound_by": bound, "detail": detail, "limits": limits}))
+        print(json.dumps(dict({"builders": n, "bound_by": bound, "detail": detail, "limits": limits},
+                              **({"not_checked": unread} if unread else {}))))
     else:
         print(f"builders this machine can take now: {n} (bound by {bound}: {detail})")
+        if unread:
+            print("not checked, could not be read on this machine: " + ", ".join(unread))
     return 0
 
 

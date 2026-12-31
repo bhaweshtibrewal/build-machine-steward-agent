@@ -5,7 +5,8 @@
    folders, whose owning process is gone. Deleted: they are temporary.
 2. **Scratch previews** in agent scratch folders, once the hand-back that made them is reviewed. Inside a repo, only
    files the hand-back lists as temp. They go to the trash.
-3. **Build caches in worktrees:** `.next/`, `.turbo/`, `coverage/`, `dist/`, `*.tsbuildinfo`. Deleted: they rebuild.
+3. **Build caches in worktrees:** `.next/`, `.turbo/`, `coverage/`, `dist/`, `*.tsbuildinfo`. Deleted: they rebuild. A
+   folder that holds a file git tracks is not a cache and stays.
    The main checkout's caches only when no dev server or build runs there.
 4. **Finished worktrees,** only when the branch is merged into the main branch, `git status` is clean and no process
    has its working folder or an open file inside. Delete caches first, move the checkout to the trash, then run
@@ -17,11 +18,14 @@
   Windows. `sweep.py` takes one snapshot per sweep instead: on Linux it reads `/proc/*/cwd` and `/proc/*/fd`; elsewhere
   it runs one `lsof -nP -Fn` listing and matches paths under the candidate. When neither exists it skips the item and
   logs "cannot prove idle".
+- `git status` can be read and is clean, no edit in a build folder included. The worktree is not locked and does not hold
+  the main branch.
 - No running agent's working folder is under it.
 - A symlink is removed as a link, never followed.
 
 ## Never
-- Delete a project file outright.
+- Delete a file that git tracks. `sweep.py` cannot know a hand-written file in a `dist` or `coverage` folder that git does
+  not track, so put such a folder on the exclusion list.
 - Empty the trash.
 - Remove an unmerged or dirty worktree, or delete a branch.
 - Touch shared dependency folders that other worktrees link to.

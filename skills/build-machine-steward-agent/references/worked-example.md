@@ -21,6 +21,7 @@ would-trash   worktree         worktrees/cart-fix  0.0 MB
 skipped       worktree         worktrees/search-v2  0.0 MB  branch not merged
 skipped       browser-profile  tmp/puppeteer_dev_profile-b7  0.0 MB  in use by a process
 would free 2242.0 MB; 2 skipped; dry run, nothing removed (pass --apply to act)
+looked at 2 worktree(s) in 1 repo(s) and 2 browser profile(s) in 1 temp folder(s)
 ```
 
 Every line has a reason. The reviewed sweep runs with `--apply`.

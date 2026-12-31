@@ -8,7 +8,14 @@ Dry run by default. Nothing is removed without --apply, and every safety check r
   Finished worktrees      moved to the trash when merged, clean and idle; then `git worktree prune`; branch kept
 
 Never: follow a symlink, touch an excluded path, remove a busy path, remove an unmerged or dirty worktree, delete a
-branch, empty the trash or delete a project file outright. When idleness cannot be proven, the item is skipped.
+branch, empty the trash or delete a file that git tracks. When idleness or a clean git status cannot be proven, the item
+is skipped. A locked worktree and the worktree of the main branch are skipped too.
+
+The exclusion file holds one path per line (~ and $VARS work). The run stops when the file is empty or a path in it does
+not exist, because a typo there would leave that path without protection.
+What it does not see: files held open by another user, work that lives only in ignored files of a merged worktree (they go
+to the trash with it) and hand-written files in a cache folder that git does not track (dist, coverage). Name those paths
+in the exclusion file. Exit codes: 0 done, 2 stopped before anything was looked at.
 
 Usage:
   python3 sweep.py --repo ~/work/app --temp-dir /tmp --exclude-file excludes.txt --log sweep-log.csv
@@ -20,11 +27,13 @@ import csv
 import datetime as dt
 import fnmatch
 import os
+import re
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 CACHE_NAMES = [".next", ".turbo", "coverage", "dist"]
@@ -34,12 +43,19 @@ PROFILE_GLOBS = ["puppeteer_dev_profile-*", "puppeteer_dev_chrome_profile-*", "p
 LOG_FIELDS = ["timestamp", "kind", "path_label", "bytes_freed", "action", "skipped_reason"]
 
 
+class Stop(Exception):
+    pass
+
+
 def is_cache(name):
     return name in CACHE_NAMES or any(fnmatch.fnmatch(name, g) for g in CACHE_GLOBS)
 
 
 def git(cwd, *args):
-    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    try:
+        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, errors="surrogateescape")
+    except OSError as exc:
+        raise Stop(f"git could not be started: {exc}")
     return r.returncode, r.stdout
 
 
@@ -56,6 +72,16 @@ def size_of(path):
             except OSError:
                 pass
     return total
+
+
+def same_form(path):
+    """One spelling for comparing paths: a disk may ignore case, and an accent can be stored in two ways."""
+    return unicodedata.normalize("NFC", path).casefold()
+
+
+def unescape(name):
+    r"""lsof writes a letter it cannot print as a backslash, x and two digits per byte."""
+    return re.sub(r"(?:\\x[0-9a-f]{2})+", lambda m: os.fsdecode(bytes.fromhex(m.group(0).replace("\\x", ""))), name)
 
 
 class Busy:
@@ -75,14 +101,15 @@ class Busy:
                         paths.add(os.path.realpath(os.readlink(link)))
                     except OSError:
                         pass
-            return paths
+            return paths or None
         if shutil.which("lsof"):
             # One listing of every open file and working folder. Faster than `lsof +D` on a large tree.
-            r = subprocess.run(["lsof", "-nP", "-w", "-Fn"], capture_output=True, text=True)
+            r = subprocess.run(["lsof", "-nP", "-w", "-Fn"], capture_output=True, text=True, errors="surrogateescape")
             for line in r.stdout.splitlines():
                 if line.startswith("n/"):
-                    paths.add(os.path.realpath(line[1:].split(" (")[0]))
-            return paths
+                    for name in {line[1:], line[1:].split(" (")[0]}:
+                        paths.add(os.path.realpath(unescape(name)))
+            return paths or None  # an empty listing proves nothing
         return None
 
     def in_use(self, path):
@@ -90,9 +117,21 @@ class Busy:
             self.paths = self.snapshot()
         if self.paths is None:
             return None
-        base = os.path.realpath(path)
+        base = same_form(os.path.realpath(path))
         pre = base.rstrip(os.sep) + os.sep
-        return any(p == base or p.startswith(pre) for p in list(self.paths) + self.extra)
+        return any(p == base or p.startswith(pre) for p in map(same_form, list(self.paths) + self.extra))
+
+
+def identities(path):
+    """The device and inode of a path and of every folder above it."""
+    out = []
+    for p in [Path(path), *Path(path).parents]:
+        try:
+            st = os.stat(p)
+            out.append((st.st_dev, st.st_ino))
+        except OSError:
+            out.append(None)
+    return out
 
 
 def excluded(path, excludes):
@@ -101,7 +140,29 @@ def excluded(path, excludes):
         e = os.path.realpath(ex)
         if real == e or real.startswith(e.rstrip(os.sep) + os.sep) or e.startswith(real.rstrip(os.sep) + os.sep):
             return True
+        mine, theirs = identities(real), identities(e)  # the same folder in another spelling
+        if (theirs[0] and theirs[0] in mine) or (mine[0] and mine[0] in theirs):
+            return True
     return False
+
+
+def read_excludes(path):
+    """The paths of the exclusion file. Stops when it is empty, not text or names a path that does not exist."""
+    raw = Path(path).read_bytes()
+    try:
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+    except UnicodeDecodeError:
+        text = "\0"
+    if "\0" in text:
+        raise Stop(f"exclusion file {path} is not UTF-8 text")
+    lines = [ln.strip().strip("\"'") for ln in text.splitlines()]
+    out = [os.path.expandvars(os.path.expanduser(ln)) for ln in lines if ln and not ln.startswith("#")]
+    if not out:
+        raise Stop(f"exclusion file {path} holds no path. Leave out --exclude-file when there is nothing to protect")
+    absent = [p for p in out if not os.path.exists(p)]
+    if absent:
+        raise Stop(f"exclusion file {path} names a path that does not exist: " + ", ".join(absent))
+    return out
 
 
 def default_trash():
@@ -156,7 +217,7 @@ def profile_owner_gone(path):
 def worktrees(repo):
     code, out = git(repo, "worktree", "list", "--porcelain")
     if code:
-        return []
+        raise Stop(f"{repo} is not a git checkout")
     items, cur = [], {}
     for line in out.splitlines() + [""]:
         if not line:
@@ -171,54 +232,89 @@ def worktrees(repo):
     return items[1:]  # the first entry is the main checkout: never a sweep target
 
 
+def not_clean(path):
+    """Why a worktree must stay as it is, or "". Untracked build caches do not count: they rebuild. All else does."""
+    code, status = git(path, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=normal")
+    if code:
+        return "cannot read git status"
+    for entry in filter(None, status.split("\0")):
+        if not (entry.startswith("?? ") and is_cache(entry[3:].split("/")[0])):
+            return "uncommitted changes"
+    return ""
+
+
+def tracked_inside(worktree, name):
+    """Why a cache folder must stay, or ""."""
+    code, listed = git(worktree, "ls-files", "-z", "--", f":(literal){name}")
+    if code:
+        return "cannot read git status"
+    return "git tracks files in it" if listed else ""
+
+
+def is_locked(repo, path):
+    return any(w.get("worktree") == path and "locked" in w for w in worktrees(repo))
+
+
 def plan(args, busy):
-    """Return a list of dict(kind, path, action, reason)."""
+    """Return a list of dict(kind, path, action, reason, again). again() repeats the git checks right before acting."""
     out = []
 
-    def check(kind, path, action):
+    def check(kind, path, action, again=lambda: "", inside=None):
         if excluded(path, args.excludes):
             return out.append(dict(kind=kind, path=path, action="skip", reason="on the exclusion list"))
-        use = busy.in_use(path)
+        use = busy.in_use(inside or path)
         if use is None:
             return out.append(dict(kind=kind, path=path, action="skip", reason="cannot prove idle"))
         if use:
             return out.append(dict(kind=kind, path=path, action="skip", reason="in use by a process"))
-        out.append(dict(kind=kind, path=path, action=action, reason=""))
+        out.append(dict(kind=kind, path=path, action=action, reason="", again=again, inside=inside or path))
 
     for tdir in args.temp_dir:
-        for entry in sorted(Path(tdir).iterdir()) if Path(tdir).is_dir() else []:
+        for entry in sorted(Path(tdir).iterdir()):
             if entry.is_symlink() or not entry.is_dir():
                 continue
             if any(fnmatch.fnmatch(entry.name, g) for g in PROFILE_GLOBS):
+                args.seen_profiles += 1
                 if not profile_owner_gone(entry):
                     out.append(dict(kind="browser-profile", path=str(entry), action="skip", reason="owner process alive"))
                 else:
                     check("browser-profile", str(entry), "delete")
     for repo in args.repo:
         main_branch = args.main_branch
-        _, merged = git(repo, "branch", "--format=%(refname:short)", "--merged", main_branch)
+        code, merged = git(repo, "branch", "--format=%(refname:short)", "--merged", main_branch)
+        if code:
+            raise Stop(f"{repo} has no branch named {main_branch}: set --main-branch")
         merged = set(merged.split())
         for wt in worktrees(repo):
             path = wt.get("worktree", "")
             if not path or not os.path.isdir(path):
                 continue
             branch = wt.get("branch", "").replace("refs/heads/", "")
-            _, status = git(path, "status", "--porcelain")
-            # Untracked build caches do not make a worktree dirty: they rebuild. Anything else does.
-            dirty = [ln for ln in status.splitlines() if ln.strip() and not is_cache(ln[3:].strip('"').split("/")[0])]
-            if dirty:
-                out.append(dict(kind="worktree", path=path, action="skip", reason="uncommitted changes"))
+            args.seen_worktrees += 1
+            why = "locked" if "locked" in wt else not_clean(path)
+            if why:
+                out.append(dict(kind="worktree", path=path, action="skip", reason=why))
                 continue
-            for name in os.listdir(path):
+
+            def again(repo=repo, path=path, name=None):
+                return ("locked" if is_locked(repo, path) else "") or not_clean(path) or (tracked_inside(path, name) if name else "")
+
+            for name in sorted(os.listdir(path)):
                 full = os.path.join(path, name)
                 if is_cache(name):
-                    check("build-cache", full, "delete")
+                    held = tracked_inside(path, name)
+                    if held:
+                        out.append(dict(kind="build-cache", path=full, action="skip", reason=held))
+                    else:
+                        check("build-cache", full, "delete", lambda a=again, n=name: a(name=n), inside=path)
             if not branch:
                 out.append(dict(kind="worktree", path=path, action="skip", reason="detached head"))
+            elif branch == main_branch:
+                out.append(dict(kind="worktree", path=path, action="skip", reason="holds the main branch"))
             elif branch not in merged:
                 out.append(dict(kind="worktree", path=path, action="skip", reason="branch not merged"))
             else:
-                check("worktree", path, "trash")
+                check("worktree", path, "trash", again)
     return out
 
 
@@ -232,6 +328,10 @@ def label(path, roots):
 
 
 def run(args):
+    args.seen_worktrees = args.seen_profiles = 0
+    absent = [d for d in list(args.repo) + list(args.temp_dir) if not Path(d).is_dir()]
+    if absent:
+        raise Stop("no such folder: " + ", ".join(absent))
     busy = Busy(args.assume_open)
     items = plan(args, busy)
     trash = Path(args.trash_dir) if args.trash_dir else default_trash()
@@ -249,17 +349,23 @@ def run(args):
         else:
             # Re-check right before acting: things change between plan and apply.
             busy.paths = None
-            if excluded(it["path"], args.excludes) or busy.in_use(it["path"]) is not False:
+            if excluded(it["path"], args.excludes) or busy.in_use(it["inside"]) is not False:
                 row.update(action="skipped", skipped_reason="changed since plan: excluded, busy or unprovable")
-            elif it["action"] == "delete":
-                row["bytes_freed"] = size_of(it["path"])
-                remove(it["path"])
-                row["action"] = "deleted"
-            elif trash is None:
+            elif it["again"]():
+                row.update(action="skipped", skipped_reason="changed since plan: " + it["again"]())
+            elif it["action"] != "delete" and trash is None:
                 row.update(action="skipped", skipped_reason="no trash on this platform: project files are never deleted")
             else:
-                move_to_trash(it["path"], trash, freedesktop)
-                row["action"] = "trashed"
+                try:
+                    if it["action"] == "delete":
+                        size = size_of(it["path"])
+                        remove(it["path"])
+                        row.update(action="deleted", bytes_freed=size)
+                    else:
+                        move_to_trash(it["path"], trash, freedesktop)
+                        row["action"] = "trashed"
+                except OSError as exc:
+                    row.update(action="skipped", skipped_reason=f"could not be removed in full: {exc.strerror or exc}")
         rows.append(row)
     if args.apply:
         for repo in args.repo:
@@ -276,6 +382,8 @@ def run(args):
     freed = sum(int(r["bytes_freed"]) for r in rows if r["action"] in ("deleted", "would-delete"))
     print(f"{'freed' if args.apply else 'would free'} {freed / 1e6:.1f} MB; {sum(r['action'] == 'skipped' for r in rows)} skipped"
           + ("" if args.apply else "; dry run, nothing removed (pass --apply to act)"))
+    print(f"looked at {args.seen_worktrees} worktree(s) in {len(args.repo)} repo(s) and {args.seen_profiles} browser profile(s) in "
+          f"{len(args.temp_dir)} temp folder(s)" + ("" if args.excludes else ". No exclusion list was given"))
     return rows
 
 
@@ -342,10 +450,13 @@ def main(argv=None):
     if not a.temp_dir and not a.repo:
         a.temp_dir = [tempfile.gettempdir()]
     a.excludes = []
-    if a.exclude_file:
-        a.excludes = [ln.strip() for ln in Path(a.exclude_file).read_text(encoding="utf-8").splitlines()
-                      if ln.strip() and not ln.startswith("#")]
-    run(a)
+    try:
+        if a.exclude_file:
+            a.excludes = read_excludes(a.exclude_file)
+        run(a)
+    except (Stop, OSError) as exc:
+        print(f"stopped: {exc}", file=sys.stderr)
+        return 2
     return 0
 
 

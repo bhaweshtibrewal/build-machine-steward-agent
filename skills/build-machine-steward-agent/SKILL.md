@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/build-machine-steward-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Build Machine Steward Agent
@@ -95,11 +95,13 @@ Run this before the first task in a project. On every later run, read the files 
 
 1. **Run the shipped tests** from a clone: `python3 -I tests/run_all.py`. The sweep test builds the fake tree in
    `references/fake-tree-test.md` and proves only the right items go.
-2. **Write the exclusion list**: one path per line (shared dependency folders, the main checkout's source).
+2. **Write the exclusion list**: one path per line (shared dependency folders, the main checkout's source). `~` works. The
+   sweep stops when a path on the list does not exist, so a typo never leaves a folder without protection.
 3. **Capacity:** `python3 S/capacity.py --path <workspace>` prints `builders this machine can take now: N (bound by
    <limit>)`. Tune the flags from `references/capacity-formula.md`.
 4. **Dry run the sweep:** `python3 S/sweep.py --repo <main checkout> --temp-dir <temp folder> --exclude-file
-   excludes.txt --log sweep-log.csv`. Read every line.
+   excludes.txt --log sweep-log.csv`. Read every line. The sweep does not see files held open by another user or
+   hand-written files in a `dist` or `coverage` folder that git does not track: put those on the exclusion list.
 5. **Get a deletion-safety review** from Site Reliability Engineer Agent (`site-reliability-engineer-agent`) before
    the first `--apply`. Never run `--apply` on a real tree before that review.
 6. **Apply:** the same command with `--apply`. Every safety check runs again right before each removal.
