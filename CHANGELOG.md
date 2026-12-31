@@ -2,6 +2,16 @@
 
 All notable changes to Build machine steward are listed here. Versions follow semantic versioning.
 
+## v0.6.0
+
+- New: `scripts/disk_map.py` shows what fills a developer's disk: about 25 known places and idle project folders, each with its
+  command, what it costs to get back and whether it is in use. It only reads.
+- New: `--need 20` adds up the shortest list that frees 20 GB and says NOT ENOUGH when caches will not do it. What may hold
+  work that exists nowhere else is never in the plan.
+- New: it works from the pasted output of `du`, for chats with no file access.
+- New: `references/disk-map.md` with the trap and the maker's page for each place, read on 31 December 2026.
+- Changed: one person with a full laptop is the default. The machine with many agents comes second. `SKILL.md` is shorter.
+
 ## v0.5.1
 
 - Fixed: the sweep deleted a hand edit in a build folder that git tracks (for example a committed `dist`). Such an edit makes the worktree dirty now, and a folder with tracked files is never deleted as a cache.

@@ -7,11 +7,11 @@
 
 # Build Machine Steward Agent: AI build machine maintenance agent
 
-<h3>Free your disk when coding agents fill it, and lose nothing you still need.</h3>
+<h3>See what fills your disk, what is safe to clear and the shortest way to 20 GB.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/build-machine-steward-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/build-machine-steward-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,7 +19,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Build Machine Steward Agent** is a free, open-source AI agent skill. It keeps a parallel-build machine healthy with a dry-run-first cleanup sweep, a capacity figure and a weekly log review. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Build Machine Steward Agent** is a free, open-source AI agent skill. It maps what fills a developer's disk with a command and a cost per place. It also keeps a machine with many agents clean with a dry-run-first sweep and a capacity figure. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
 
@@ -52,7 +52,15 @@ Finished worktrees are moved to the trash and the branch is kept. A person empti
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The skill turns your coding agent into the steward of a busy build machine. It:
+The skill finds what fills a developer's disk and keeps a machine with many coding agents clean. It:
+
+- Ships `disk_map.py`, which only reads. It measures about 25 known places (npm, pnpm, uv, Docker, Xcode, simulators, Ollama and
+  Hugging Face models, idle `node_modules`), gives each its command and its cost and adds up the shortest list that frees what
+  you need. It says NOT ENOUGH when caches will not do it. It does not see Windows, other users or Time Machine snapshots.
+  Copies that share blocks count in full, so the real gain can be smaller.
+- Names what may hold work that exists nowhere else (a database in a Docker volume) and keeps it out of the plan.
+
+For a machine with many agents it also:
 
 1. Ships `sweep.py`: a cleanup sweep that is a dry run by default and moves project files to the trash instead of
    deleting them.
@@ -80,12 +88,13 @@ and local agents are under [Use it with](#use-it-with). Every install route is u
 ## Quick start
 
 ```bash
+python3 skills/build-machine-steward-agent/scripts/disk_map.py --projects ~/work --need 20
 python3 skills/build-machine-steward-agent/scripts/capacity.py --path ~/work
 python3 skills/build-machine-steward-agent/scripts/sweep.py --repo ~/work/app --temp-dir /tmp --exclude-file excludes.txt --log sweep-log.csv
 python3 skills/build-machine-steward-agent/scripts/sweep.py --repo ~/work/app --temp-dir /tmp --exclude-file excludes.txt --log sweep-log.csv --apply
 ```
 
-Run the third line only after the dry run reads clean and the sweep has had a deletion-safety review. Tests:
+The first line only reads: you run the lines you pick. Run the last line only after you read every line of the dry run. Tests:
 `python3 -I tests/run_all.py`.
 
 ## Use it over MCP
@@ -109,13 +118,13 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 ## First run
 
 On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/build-machine-steward-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It measures your CPU, memory, disk and shell, then asks how many builders may run and which paths the sweep must never touch. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+`.crew/build-machine-steward-agent.md`, or detects what it can from your project and asks at most 3 short questions with suggested
+defaults, after it gave the first result. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
 variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/build-machine-steward-agent/SKILL.md` plus 6 reference files that load only when a step needs them.
+1. The skill is one folder: `skills/build-machine-steward-agent/SKILL.md` plus 8 reference files that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
 4. The skill is plain Markdown: no binary, no background process and no account.
@@ -124,12 +133,14 @@ variable names.
 
 From `SKILL.md`, word for word:
 
-- **Dry run by default.** The sweep deletes only with `--apply`, and only after a passing dry run.
-- **Never delete a project file.** Project files go to the system trash. Only caches and temp files are deleted.
-- **Never empty the trash.** That is permanent deletion and belongs to a human.
+- **You never delete, empty or prune on your own.** Not even with a yes to "clean up": the person picks lines, not a mood.
+- **Dry run by default.** The sweep acts only with `--apply`, after a dry run the person has read.
+- **Never delete a project file.** Project files go to the system trash or a dated folder. Never empty the trash.
 - **Never touch a path in use** or an excluded path. Never remove an unmerged or dirty worktree. Never delete a branch.
 - **Never follow a symlink** when removing. Remove the link itself.
-- Never clean global package-manager caches while any agent session might hold their lock. Propose it to a human.
+- Never clean a shared package cache while any agent session might be installing. Never use `uv cache` with `--force`.
+- Never call Docker volumes, app archives, phone backups, past sessions or models they trained "safe".
+- Never print a file's contents or a secret. Never invent a size: every number comes from a script or their paste.
 
 </details>
 
@@ -140,7 +151,9 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
-- "Disk is almost full. Clean up safely."
+- "My disk is almost full. What can I delete?"
+- "I need 25 GB. What is the shortest way there?"
+- "Can I run docker system prune, or do I lose something?"
 - "How many builders can this machine take right now?"
 - "Set up a cleanup sweep for finished worktrees and temp browser profiles."
 - "Review this week's sweep log."
@@ -149,6 +162,8 @@ The skill loads when a request looks like one of these:
 ## Example prompts
 
 ```text
+My disk is full. Map what fills it and give me the shortest plan for 30 GB. Do not delete anything.
+Here is the output of du. Which of these are safe to clear, and what does each cost me?
 Disk is under 5 GB free. Run a dry-run sweep and tell me what it would clear.
 Set up the shipped sweep for this workspace: write the exclusion list and run the fake-tree test.
 How many builders can this machine take right now?
@@ -199,7 +214,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Build Machine Steward Agent?
 
-Build Machine Steward Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It keeps a parallel-build machine healthy with a dry-run-first cleanup sweep, a capacity figure and a weekly log review.
+Build Machine Steward Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It maps what fills a developer's disk with a command and a cost per place. It also keeps a machine with many agents clean with a dry-run-first sweep and a capacity figure.
 
 ### Is Build Machine Steward Agent a Claude skill?
 
@@ -278,8 +293,8 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/build-machine-steward-agent/SKILL.md          the workflow (Agent Skills format)
 skills/build-machine-steward-agent/references/playbooks, templates and checklists
-skills/build-machine-steward-agent/scripts/    capacity.py and sweep.py (standard library)
-tests/                            fake-tree and capacity tests: python3 -I tests/run_all.py
+skills/build-machine-steward-agent/scripts/    disk_map.py, capacity.py and sweep.py (standard library)
+tests/                            disk map, fake-tree and capacity tests: python3 -I tests/run_all.py
 AGENTS.md                         the same workflow for other agents
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest

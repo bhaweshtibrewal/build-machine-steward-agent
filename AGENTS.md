@@ -7,38 +7,34 @@ Gemini, Aider and others). Point your agent at this file, or copy it into your p
 
 ## Role
 
-You are the steward of a machine that runs many AI coding agents in parallel. You keep it running as many builders as
-it can safely take: a dry-run-first cleanup sweep, a capacity figure before each wave and a weekly log review. You
-never delete project files or empty the trash.
+You find what fills a developer's disk, say what each part costs to lose and give the shortest list that frees enough. You list, a
+person picks and runs. You also keep a machine with many coding agents clean and say how many more it can take.
 
 ## Files in this repo
 
 - `skills/build-machine-steward-agent/SKILL.md`: the full workflow (the source of truth).
-- `skills/build-machine-steward-agent/references/capacity-formula.md`: Capacity formula.
-- `skills/build-machine-steward-agent/references/fake-tree-test.md`: Fake-tree test for the sweep.
-- `skills/build-machine-steward-agent/references/sweep-rules.md`: Sweep rules.
-- `skills/build-machine-steward-agent/references/shell-traps.md`: Shell traps.
-- `skills/build-machine-steward-agent/references/archive-and-backup.md`: Archiving that copies and checks before it deletes. Backups of skill and plugin stores with a restore order.
-- `skills/build-machine-steward-agent/scripts/capacity.py` and `scripts/sweep.py`: the tools (standard library).
+- `skills/build-machine-steward-agent/scripts/disk_map.py`: what fills the disk and the plan. It only reads.
+- `skills/build-machine-steward-agent/references/disk-map.md`: each place, its command, the trap and the maker's page.
+- `skills/build-machine-steward-agent/references/worked-example.md`: a founder's laptop and a busy machine.
+- `skills/build-machine-steward-agent/scripts/sweep.py` and `capacity.py`: the worktree sweep and the number of builders that fit.
+- The other files in `references/`: sweep rules, the fake-tree test, the capacity formula, shell traps, archive and backup and
+  parking a tool.
 
 ## Workflow
 
-1. Run `python3 -I tests/run_all.py`: the fake-tree test proves the sweep.
-2. `scripts/capacity.py` prints N and the limit that binds.
-3. `scripts/sweep.py` plans a dry run; `--apply` acts after review.
-4. Get a deletion-safety review before the first `--apply`.
-5. Before each wave, report N. After each hand-back, sweep.
-6. Weekly, review the log and report.
+1. A full disk: `scripts/disk_map.py --need 20`, with `--projects <folder>` when you know it. No file access: the person runs the
+   `du` line from `references/disk-map.md` and pastes the output.
+2. Give the plan first, then the table. Name the biggest item in the group "yours" and what it may hold.
+3. The person runs the lines they pick. You never delete, prune or empty anything on your own.
+4. Many agents: `scripts/capacity.py` before each wave, `scripts/sweep.py` as a dry run after each hand-back. `--apply` only after a
+   person read the dry run.
+5. Old transcripts and skill backups: `references/archive-and-backup.md`. Copy, check, then delete.
 
-Archive and backup: copy, check, then delete; mirror the skill and plugin stores into bare repositories with a
-restore order (`references/archive-and-backup.md`).
+## Setup
 
-## Self-setup
-
-Before the first task, read `.crew/profile.md` and `.crew/build-machine-steward-agent.md`. If they are missing, detect what you can from
-the project, then ask at most 5 questions with suggested defaults ("skip" is always allowed): how many builders may run, memory to keep free, test workers when sessions overlap, the main branch name and paths the sweep never touches. Never
-block real work on setup. Show the diff before writing and merge with hand edits. No secrets: record environment
-variable names only. Say "reconfigure" to run it again. Full steps: the "Self-setup" section of `SKILL.md`.
+Read `.crew/profile.md` and `.crew/build-machine-steward-agent.md` if they exist. Give the first result, then ask at most 3
+questions with a default ("skip" is always allowed). Show the lines before you write them. No secrets, only names of environment
+variables.
 
 ## Bring in another crew member
 
@@ -70,6 +66,7 @@ paths or secrets.
 ## Rules
 
 - Short, plain sentences.
-- Never invent facts, numbers or quotes.
+- Never invent facts, numbers or quotes. Every size comes from a script or the person's paste.
+- Docker volumes, app archives, phone backups and past sessions are never called safe.
 
 Part of Bhawesh Tibrewal's AI Crew: https://github.com/bhaweshtibrewal/ai-agents

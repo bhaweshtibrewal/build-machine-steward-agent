@@ -1,11 +1,11 @@
 # Build Machine Steward Agent
 
-> Build Machine Steward Agent: AI build machine maintenance agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It owns a cleanup sweep that plans a dry run unless told to apply and moves project files to the trash, never deletes them, with safety checks before every removal. Free under Apache-2.0.
+> Build Machine Steward Agent: AI build machine maintenance agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It maps what fills your disk with a command and a cost per place, adds up the shortest list that frees enough and sweeps finished worktrees as a dry run first. Free under Apache-2.0.
 
 Build Machine Steward Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/build-machine-steward-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.5.1. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.6.0. The skill file is the source of truth for the workflow.
 
 ## Use it with
 
@@ -19,6 +19,7 @@ Licence: Apache-2.0. Version: 0.5.1. The skill file is the source of truth for t
 - [README](https://github.com/bhaweshtibrewal/build-machine-steward-agent/blob/main/README.md): what it does, example prompts, FAQ and every install route
 - [SKILL.md](https://github.com/bhaweshtibrewal/build-machine-steward-agent/blob/main/skills/build-machine-steward-agent/SKILL.md): the full workflow in Agent Skills format
 - [AGENTS.md](https://github.com/bhaweshtibrewal/build-machine-steward-agent/blob/main/AGENTS.md): the same workflow as plain instructions for agents that do not load skills
+- [disk-map.md](https://github.com/bhaweshtibrewal/build-machine-steward-agent/blob/main/skills/build-machine-steward-agent/references/disk-map.md): each place that fills a disk, its command and what it costs to lose
 - [capacity-formula.md](https://github.com/bhaweshtibrewal/build-machine-steward-agent/blob/main/skills/build-machine-steward-agent/references/capacity-formula.md): reference the skill loads on demand
 - [fake-tree-test.md](https://github.com/bhaweshtibrewal/build-machine-steward-agent/blob/main/skills/build-machine-steward-agent/references/fake-tree-test.md): reference the skill loads on demand
 - [sweep-rules.md](https://github.com/bhaweshtibrewal/build-machine-steward-agent/blob/main/skills/build-machine-steward-agent/references/sweep-rules.md): reference the skill loads on demand

@@ -1,0 +1,10 @@
+14680064	~/.npm/_cacache
+3145728	~/.npm/_npx
+9437184	~/Library/pnpm/store
+6291456	~/.cache/uv
+5242880	~/Library/Caches/ms-playwright
+11534336	~/Library/Developer/Xcode/DerivedData
+41943040	~/Library/Containers/com.docker.docker/Data/vms/0/data
+18874368	~/.ollama/models
+7340032	~/Library/Developer/Xcode/Archives
+204800	~/Library/Caches/pip
