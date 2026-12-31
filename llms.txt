@@ -1,6 +1,6 @@
 # Build Machine Steward Agent
 
-> Build Machine Steward Agent: AI build machine maintenance agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It maps what fills your disk with a command and a cost per place, adds up the shortest list that frees enough and sweeps finished worktrees as a dry run first. Free under Apache-2.0.
+> Build Machine Steward Agent: AI build machine maintenance agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See what fills your disk, what is safe to clear and the shortest way to 20 GB. Dry run first, a reason on every line, nothing unmerged or in use is touched. Free under Apache-2.0.
 
 Build Machine Steward Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/build-machine-steward-agent. Apache-2.0. See NOTICE.
