@@ -2,6 +2,12 @@
 
 All notable changes to Build machine steward are listed here. Versions follow semantic versioning.
 
+## v0.6.2
+
+- The page has a new title: "Build Machine Steward: find out what fills your disk and what can go". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.6.1
 
 - Fixed: `disk_map.py` and the dry run of `sweep.py` ran `git status` in the folders they looked at. A folder that came from somebody else can name a program in its own `.git/config`, and `git status` starts it. Both scripts now read git without starting any such program and compare the content of the files themselves.
