@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Build Machine Steward Agent: Keep a parallel-build machine healthy with dry-run cleanups. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Build Machine Steward Agent: See what fills your disk, what is safe to clear and the shortest way to 20 GB. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Build Machine Steward Agent: AI build machine maintenance agent
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: a dry run lists what would go and why two items are skipped, then the machine can take one more builder." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of disk_map.py: two lines free 25 GB, then the same disk is asked for 60 GB and the answer is NOT ENOUGH." width="100%"></picture></p>
 
 </div>
 
@@ -23,11 +23,11 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>Know how many builders fit</h3>
+<h3>What each line costs you</h3>
 
-<img align="right" src="assets/row-1.svg" alt="Know how many builders fit: quoted from the worked example" width="470">
+<img align="right" src="assets/row-1.svg" alt="What each line costs you: a captured run" width="470">
 
-It takes the smallest of four limits and names the one that binds.
+The biggest item is often the one that may hold work that exists nowhere else, so it is never in the plan.
 
 <br clear="all">
 
@@ -39,11 +39,11 @@ Anything unmerged, dirty or in use is skipped and the line says why.
 
 <br clear="all">
 
-<h3>Worktrees go to the trash</h3>
+<h3>Know how many builders fit</h3>
 
-<img align="right" src="assets/row-3.svg" alt="Worktrees go to the trash: quoted from the worked example" width="470">
+<img align="right" src="assets/row-3.svg" alt="Know how many builders fit: quoted from the worked example" width="470">
 
-Finished worktrees are moved to the trash and the branch is kept. A person empties it.
+It takes the smallest of four limits and names the one that binds.
 
 <br clear="all">
 
@@ -73,6 +73,22 @@ For a machine with many agents it also:
 6. Archives old transcripts and media off the machine: copy, read each checksum back, ask again, then delete only
    unchanged files.
 7. Backs up skill, plugin and machine-wide instruction stores into bare git repositories with a tested restore order.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/build-machine-steward-agent
+cd build-machine-steward-agent/skills/build-machine-steward-agent
+python3 scripts/disk_map.py --du scripts/sample-sizes.txt --need 25 | tail -8
+python3 scripts/disk_map.py --du scripts/sample-sizes.txt --need 60 | tail -1
+python3 scripts/disk_map.py --du scripts/sample-sizes.txt | grep -A2 Docker
+```
 
 </details>
 

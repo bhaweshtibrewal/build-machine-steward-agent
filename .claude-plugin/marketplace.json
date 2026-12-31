@@ -8,7 +8,7 @@
     {
       "name": "build-machine-steward-agent",
       "source": "./",
-      "description": "Use when a machine that runs coding agents is short of disk, memory or both: the disk is almost full, you need to know how many builders it can take right now, a sweep skipped things and you want to know why or old transcripts and media must move off safely. Also for a cleanup sweep of finished worktrees and temporary browser profiles and for backing up skills and plugins so the machine can be rebuilt. Dry run first, a reason on every line, nothing unmerged or in use is touched. Not for deciding which agent gets which task (use agent-fleet-dispatcher-agent) or the daily company checks (use operations-manager-agent)."
+      "description": "Use when a disk is almost full on a laptop or machine used for coding, or when a machine that runs coding agents is short of disk, memory or both: what fills the disk, what is safe to delete, what each cache costs to get back and the shortest way to 20 GB (npm, pnpm, uv, Docker, Xcode, simulators, Ollama and Hugging Face models, idle node_modules). Also how many builders it can take right now, why a sweep skipped things, a cleanup sweep of finished worktrees and temporary browser profiles, moving old transcripts and media off safely and backing up skills and plugins. Dry run first, a reason on every line, nothing unmerged or in use is touched. Not for deciding which agent gets which task (use agent-fleet-dispatcher-agent) or the daily company checks (use operations-manager-agent)."
     }
   ]
 }
