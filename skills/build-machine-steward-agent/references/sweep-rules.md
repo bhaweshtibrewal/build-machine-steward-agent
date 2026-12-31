@@ -9,8 +9,9 @@
    folder that holds a file git tracks is not a cache and stays.
    The main checkout's caches only when no dev server or build runs there.
 4. **Finished worktrees,** only when the branch is merged into the main branch, `git status` is clean and no process
-   has its working folder or an open file inside. Delete caches first, move the checkout to the trash, then run
-   `git worktree prune`. Keep the branch.
+   has its working folder or an open file inside. Delete caches first, move the checkout to the trash, then
+   remove the record of that one worktree. Never run a general `git worktree prune`: a worktree on a disk that is not plugged
+   in would lose its records. Keep the branch.
 
 ## Safety checks before every removal
 - The path is not on the exclusion list.
@@ -18,8 +19,11 @@
   Windows. `sweep.py` takes one snapshot per sweep instead: on Linux it reads `/proc/*/cwd` and `/proc/*/fd`; elsewhere
   it runs one `lsof -nP -Fn` listing and matches paths under the candidate. When neither exists it skips the item and
   logs "cannot prove idle".
-- `git status` can be read and is clean, no edit in a build folder included. The worktree is not locked and does not hold
-  the main branch.
+- All files are in the last commit, no edit in a build folder included. `sweep.py` compares the content itself, because
+  `git status` can start programs that a repo's own `.git/config` names. What it cannot say for sure is not clean: a worktree
+  with a submodule, with another repo inside or with files that go through a filter (Git LFS) stays.
+- The worktree is not locked and does not hold the main branch. A main branch that only `.crew/` names does not decide alone:
+  work must also be in the branch `origin/HEAD` names, or you type `--main-branch`.
 - No running agent's working folder is under it.
 - A symlink is removed as a link, never followed.
 

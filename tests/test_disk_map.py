@@ -10,6 +10,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "build-machine-steward-agent"
 sys.path.insert(0, str(SKILL / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
 import disk_map  # noqa: E402
 
 GIT = ["git", "-c", "user.name=Test", "-c", "user.email=tester@localhost", "-c", "init.defaultBranch=main", "-c", "commit.gpgsign=false"]
@@ -184,3 +185,16 @@ def test_the_worked_example_is_what_the_script_prints():
     text = (SKILL / "references" / "worked-example.md").read_text()
     _, out, _ = go("--du", SKILL / "scripts" / "sample-sizes.txt", "--need", "25")
     assert out.strip() in text
+
+
+def test_no_program_named_in_a_project_git_config_starts():
+    from test_sweep import trapped_repo
+    p, ran = trapped_repo({"package.json": "{}", "package-lock.json": "{}", ".gitignore": "node_modules\n"})
+    (p / "node_modules").mkdir()
+    (p / "node_modules" / "i.js").write_bytes(b"x" * 300_000)
+    items = rows(p.parent, projects=[str(p)], home=str(p))
+    assert items["node_modules"]["group"] == 2, items
+    assert not ran.exists(), ran.read_text()
+    (p / ".git" / "info" / "attributes").write_text("")
+    (p / "new.txt").write_text("x")
+    assert rows(p.parent, projects=[str(p)], home=str(p))["node_modules"]["group"] == 3

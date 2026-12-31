@@ -179,7 +179,7 @@ def test_locked_and_main_branch_worktrees_stay():
 def test_nothing_is_proven_by_an_empty_listing_or_a_failed_git_status():
     with tempfile.TemporaryDirectory() as base:
         repo, wt, trash = repo_with_dist(base)
-        real_run, real_git = sweep.subprocess.run, sweep.git
+        real_run, real_git = sweep.subprocess.run, sweep.safe_git
 
         class Empty:
             stdout, returncode = "", 1
@@ -190,11 +190,11 @@ def test_nothing_is_proven_by_an_empty_listing_or_a_failed_git_status():
             finally:
                 sweep.subprocess.run = real_run
             assert "cannot prove idle" in said and wt.exists(), said
-        sweep.git = lambda cwd, *a: (128, "") if a[0] == "status" else real_git(cwd, *a)
+        sweep.safe_git = lambda cwd, *a, **k: subprocess.CompletedProcess(a, 128, b"", b"") if "--others" in a else real_git(cwd, *a, **k)
         try:
             code, said = sweep_it("--repo", repo, "--trash-dir", trash, "--apply")
         finally:
-            sweep.git = real_git
+            sweep.safe_git = real_git
         assert "cannot read git status" in said and wt.exists(), said
 
 
@@ -246,3 +246,133 @@ def test_capacity_names_what_it_could_not_read():
     assert "not checked" in out.getvalue() and "free memory" in out.getvalue()
     with contextlib.redirect_stderr(io.StringIO()):
         assert capacity.main(["--path", "/no/such/folder"]) == 2
+
+
+# Found by an independent review on 2026-12-31.
+def trapped_repo(files):
+    """A repo whose own .git/config starts a program in every way we know. The program writes the file it returns second."""
+    import subprocess
+    d = pathlib.Path(tempfile.mkdtemp())
+    ran, prog = d.parent / (d.name + "-RAN"), d / ".git" / "p.sh"
+    git = lambda *a: subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t", *a], check=True, capture_output=True)
+    git("init", "-q")
+    for name, text in files.items():
+        (d / name).write_text(text, encoding="utf-8")
+    git("add", "-A")
+    tree = git("write-tree").stdout.decode().strip()
+    commit = (f"tree {tree}\nauthor t <t> 946684800 +0000\ncommitter t <t> 946684800 +0000\n"
+              "gpgsig -----BEGIN PGP SIGNATURE-----\n \n iQ\n -----END PGP SIGNATURE-----\n\nstart\n")
+    made = subprocess.run(["git", "-C", str(d), "hash-object", "-t", "commit", "-w", "--stdin"], input=commit.encode(), check=True, capture_output=True)
+    git("update-ref", "HEAD", made.stdout.decode().strip())
+    prog.write_text(f"#!/bin/sh\necho \"$0 $*\" >> '{ran}'\n", encoding="utf-8")
+    prog.chmod(0o755)
+    (d / ".git" / "hooks").mkdir(exist_ok=True)
+    (d / ".git" / "hooks" / "post-index-change").write_text(prog.read_text(encoding="utf-8"), encoding="utf-8")
+    (d / ".git" / "hooks" / "post-index-change").chmod(0o755)
+    (d / ".git" / "info").mkdir(exist_ok=True)
+    (d / ".git" / "info" / "attributes").write_text("* filter=x diff=x\n", encoding="utf-8")
+    for key in ("core.fsmonitor", "core.pager", "core.sshCommand", "gpg.program", "diff.external", "diff.x.textconv", "diff.x.command",
+                "filter.x.clean", "filter.x.smudge", "filter.x.process"):
+        git("config", key, str(prog))
+    git("config", "log.showSignature", "true")
+    ran.unlink(missing_ok=True)
+    return d, ran
+
+
+def test_no_program_named_in_the_git_config_starts():
+    repo, ran = trapped_repo({"a.txt": "one\n"})
+    attributes, wt = repo / ".git" / "info" / "attributes", pathlib.Path(str(repo) + "-wt")
+    rules = attributes.read_text()
+    attributes.write_text("")
+    g(repo, "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "worktree", "add", "-q", "-b", "w", str(wt))
+    main = subprocess.run(["git", "-C", str(repo), "symbolic-ref", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    attributes.write_text(rules)
+    ran.unlink(missing_ok=True)
+    trash = repo.parent / (repo.name + "-trash")
+    for more in ([], ["--apply"]):
+        code, said = sweep_it("--repo", repo, "--main-branch", main, "--trash-dir", trash, *more)
+        assert code == 0 and "go through a filter" in said and wt.exists(), said
+        assert not ran.exists(), ran.read_text()
+    attributes.write_text("")  # without the filter the same repo is swept, and still nothing starts
+    code, said = sweep_it("--repo", repo, "--main-branch", main, "--trash-dir", trash, "--apply")
+    assert "trashed" in said and not wt.exists() and not ran.exists(), said
+
+
+def test_what_git_cannot_say_for_sure_is_not_clean():
+    def staged(wt):
+        (wt / "dist" / "index.js").write_text("staged work")
+        g(wt, "add", "-A")
+        (wt / "dist" / "index.js").write_text("built")
+
+    def hidden(wt):
+        g(wt, "update-index", "--assume-unchanged", "dist/index.js")
+        (wt / "dist" / "index.js").write_text("edited")
+
+    def nested(wt):
+        (wt / "inner").mkdir()
+        g(wt / "inner", "init", "-q")
+        (wt / "inner" / "f").write_text("x")
+
+    def submodule(wt):
+        nested(wt)
+        g(wt / "inner", "add", "-A")
+        g(wt / "inner", "commit", "-q", "-m", "x")
+        g(wt, "add", "inner")
+        g(wt, "commit", "-q", "-m", "sub")
+        g(wt.parent / "repo", "merge", "-q", "w1")
+        (wt / "inner" / "f").write_text("edited")
+
+    def untracked_lfs(wt):
+        (wt / ".gitattributes").write_text("*.psd filter=lfs\n")
+        g(wt, "add", "-A")
+        g(wt, "commit", "-q", "-m", "x")
+        g(wt.parent / "repo", "merge", "-q", "w1")
+        (wt / "new.psd").write_text("only here")
+
+    def executable(wt):
+        (wt / "dist" / "index.js").chmod(0o755)
+
+    def link_lost(wt):
+        inside = wt.parent / "repo" / "trees"
+        g(wt.parent / "repo", "worktree", "move", str(wt), str(inside))
+        (wt.parent / "repo" / ".git" / "info" / "exclude").write_text("trees\n")
+        (inside / ".git").unlink()
+        (inside / "work.txt").write_text("only here")
+
+    def deleted(wt):
+        (wt / "dist" / "index.js").unlink()
+    for change in (staged, hidden, nested, submodule, untracked_lfs, executable, link_lost, deleted):
+        with tempfile.TemporaryDirectory() as base:
+            repo, wt, trash = repo_with_dist(base)
+            change(wt)
+            code, said = sweep_it("--repo", repo, "--trash-dir", trash, "--apply")
+            assert code == 0 and "trashed" not in said and not trash.exists(), (change.__name__, said)
+
+
+def test_a_worktree_on_an_unplugged_disk_keeps_its_records():
+    with tempfile.TemporaryDirectory() as base:
+        repo, wt, trash = repo_with_dist(base)
+        usb, away = pathlib.Path(base) / "usb", pathlib.Path(base) / "away"
+        g(repo, "worktree", "add", "-q", "-b", "u", str(usb))
+        usb.rename(away)
+        code, said = sweep_it("--repo", repo, "--trash-dir", trash, "--apply")
+        away.rename(usb)
+        assert code == 0 and (trash / "w1").exists(), said
+        g(usb, "log", "-1")
+        left = subprocess.run(["git", "-C", str(repo), "worktree", "list"], capture_output=True, text=True).stdout
+        assert "w1" not in left and "usb" in left, left
+
+
+def test_a_main_branch_from_the_crew_folder_does_not_decide_alone():
+    with tempfile.TemporaryDirectory() as base:
+        repo, wt, trash = repo_with_dist(base)
+        g(wt, "commit", "-q", "--allow-empty", "-m", "not merged")
+        g(repo, "branch", "evil", "w1")
+        g(repo, "update-ref", "refs/remotes/origin/main", "main")
+        g(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+        prof = pathlib.Path(base) / "profile.md"
+        prof.write_text("main_branch: evil\n")
+        code, said = sweep_it("--profile", prof, "--repo", repo, "--trash-dir", trash)
+        assert code == 0 and "--main-branch 'evil' comes from the .crew folder" in said and "would-trash" not in said, said
+        code, said = sweep_it("--repo", repo, "--trash-dir", trash, "--main-branch", "evil")
+        assert "would-trash" in said and "comes from" not in said, said

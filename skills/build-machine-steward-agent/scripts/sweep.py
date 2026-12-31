@@ -5,7 +5,7 @@ Dry run by default. Nothing is removed without --apply, and every safety check r
 
   Browser temp profiles   deleted when no process holds them (temporary by nature)
   Build caches            deleted inside idle, clean worktrees (.next, .turbo, coverage, dist, *.tsbuildinfo)
-  Finished worktrees      moved to the trash when merged, clean and idle; then `git worktree prune`; branch kept
+  Finished worktrees      moved to the trash when merged, clean and idle; its record in git goes too; branch kept
 
 Never: follow a symlink, touch an excluded path, remove a busy path, remove an unmerged or dirty worktree, delete a
 branch, empty the trash or delete a file that git tracks. When idleness or a clean git status cannot be proven, the item
@@ -13,6 +13,9 @@ is skipped. A locked worktree and the worktree of the main branch are skipped to
 
 The exclusion file holds one path per line (~ and $VARS work). The run stops when the file is empty or a path in it does
 not exist, because a typo there would leave that path without protection.
+A main branch that only the .crew folder names is not enough: work must also be in the branch origin/HEAD names. Type
+--main-branch to decide yourself. No program named in a repo's git config is started. So a worktree with a submodule or with
+files that go through a filter (Git LFS) is skipped: git cannot say for sure that all in it is committed.
 What it does not see: files held open by another user, work that lives only in ignored files of a merged worktree (they go
 to the trash with it) and hand-written files in a cache folder that git does not track (dist, coverage). Name those paths
 in the exclusion file. Exit codes: 0 done, 2 stopped before anything was looked at.
@@ -26,6 +29,7 @@ import argparse
 import csv
 import datetime as dt
 import fnmatch
+import hashlib
 import os
 import re
 import shutil
@@ -51,12 +55,55 @@ def is_cache(name):
     return name in CACHE_NAMES or any(fnmatch.fnmatch(name, g) for g in CACHE_GLOBS)
 
 
-def git(cwd, *args):
+def safe_git(folder, *args, data=b""):
+    """git for a folder that may come from somebody else: no program named in its .git/config starts (fsmonitor, hook, pager,
+    signature check, fetch). Not for status, add, checkout or a diff of working files: those start the filters the config names.
+    Gives return code 127 when git did not run."""
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none", LC_ALL="C")
+    cmd = ["git", "--no-pager", "-C", str(folder), "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + os.devnull,
+           "-c", "log.showSignature=false", *args]
     try:
-        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, errors="surrogateescape")
-    except OSError as exc:
-        raise Stop(f"git could not be started: {exc}")
-    return r.returncode, r.stdout
+        return subprocess.run(cmd, input=data, capture_output=True, env=env, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(cmd, 127, b"", b"git did not run")
+
+
+def not_committed(folder, names=None):
+    """Which of these names (all when none are given) are not in the last commit as they are now. None when git has no list for this
+    folder. It compares the content itself, because git status starts the filters a folder's config names. A file that goes through such a filter (Git LFS)
+    is left out: nobody knows without starting it."""
+    listed = safe_git(folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if listed.returncode:
+        return None
+    kept = {}
+    for entry in safe_git(folder, "ls-tree", "-r", "-z", "HEAD").stdout.split(b"\0"):
+        info, _, name = entry.partition(b"\t")
+        if b" blob " in info:
+            kept[os.fsdecode(name)] = info.split()[2].decode()
+    known = set(kept) | {os.fsdecode(n) for n in listed.stdout.split(b"\0")}
+    names = [n for n in (known if names is None else names) if n in known and not Path(folder, n).is_dir()]
+    attrs = safe_git(folder, "check-attr", "-z", "--stdin", "filter", "ident", "working-tree-encoding", data=b"\0".join(map(os.fsencode, names))).stdout.split(b"\0")
+    filtered = {os.fsdecode(n) for n, value in zip(attrs[::3], attrs[2::3]) if value not in (b"unspecified", b"unset")}
+    out = set()
+    for n in names:
+        p = Path(folder, n)
+        try:
+            body = os.fsencode(os.readlink(p)) if p.is_symlink() else p.read_bytes()
+        except OSError:  # deleted
+            out.add(n)
+            continue
+        sha = hashlib.sha256 if len(kept.get(n, "")) == 64 else hashlib.sha1
+        same = {sha(b"blob %d\0" % len(b) + b).hexdigest() for b in (body, body.replace(b"\r\n", b"\n"))}
+        if n not in filtered and kept.get(n) not in same:
+            out.add(n)
+    return out
+
+
+def git(cwd, *args):
+    r = safe_git(cwd, *args)
+    if r.returncode == 127:
+        raise Stop("git could not be started or gave no answer within a minute")
+    return r.returncode, os.fsdecode(r.stdout)
 
 
 def size_of(path):
@@ -233,13 +280,34 @@ def worktrees(repo):
 
 
 def not_clean(path):
-    """Why a worktree must stay as it is, or "". Untracked build caches do not count: they rebuild. All else does."""
-    code, status = git(path, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=normal")
-    if code:
+    """Why a worktree must stay as it is, or "". Untracked build caches do not count: they rebuild. All else does, also what
+    git cannot say for sure without starting a program."""
+    top = safe_git(path, "rev-parse", "--show-toplevel")
+    index, head = safe_git(path, "ls-files", "-s", "-z"), safe_git(path, "ls-tree", "-r", "-z", "HEAD")
+    others = safe_git(path, "ls-files", "-z", "--others", "--exclude-standard")
+    if top.returncode or index.returncode or head.returncode or others.returncode:
         return "cannot read git status"
-    for entry in filter(None, status.split("\0")):
-        if not (entry.startswith("?? ") and is_cache(entry[3:].split("/")[0])):
-            return "uncommitted changes"
+    if not os.path.samefile(os.fsdecode(top.stdout.rstrip(b"\n")), path):
+        return "cannot read git status: the folder has lost its link to the repo"
+    staged = {(name, *info.split()) for info, _, name in (e.partition(b"\t") for e in index.stdout.split(b"\0") if e)}
+    kept = {(name, info.split()[0], info.split()[2], b"0") for info, _, name in (e.partition(b"\t") for e in head.stdout.split(b"\0") if e)}
+    tracked = [os.fsdecode(row[0]) for row in kept]
+    new = [n for n in map(os.fsdecode, others.stdout.split(b"\0")) if n and not is_cache(n.split("/")[0])]
+    if staged != kept or new:
+        return "uncommitted changes"
+    if any(row[1] == b"160000" for row in kept):
+        return "holds a submodule: git cannot say whether all work in it is committed"
+    changed = not_committed(path, tracked)
+    if changed is None:
+        return "cannot read git status"
+    if changed or any(os.path.isdir(os.path.join(path, n)) and not os.path.islink(os.path.join(path, n)) for n in tracked):
+        return "uncommitted changes"
+    if any(mode in (b"100644", b"100755") and bool(os.lstat(os.path.join(path, os.fsdecode(name))).st_mode & 0o100) != (mode == b"100755")
+           for name, mode, *_ in kept):
+        return "uncommitted changes"
+    attrs = safe_git(path, "check-attr", "-z", "--stdin", "filter", "ident", "working-tree-encoding", data=b"\0".join(row[0] for row in kept))
+    if attrs.returncode or any(value not in (b"unspecified", b"unset") for value in attrs.stdout.split(b"\0")[2::3]):
+        return "files go through a filter (such as Git LFS): git cannot say whether they are committed without starting it"
     return ""
 
 
@@ -251,6 +319,12 @@ def tracked_inside(worktree, name):
     return "git tracks files in it" if listed else ""
 
 
+def merged_into(repo, branch):
+    """The branches whose work is all in this branch. None when there is no such branch."""
+    code, out = git(repo, "branch", "--format=%(refname:short)", "--merged", branch)
+    return None if code else set(out.split())
+
+
 def is_locked(repo, path):
     return any(w.get("worktree") == path and "locked" in w for w in worktrees(repo))
 
@@ -259,7 +333,7 @@ def plan(args, busy):
     """Return a list of dict(kind, path, action, reason, again). again() repeats the git checks right before acting."""
     out = []
 
-    def check(kind, path, action, again=lambda: "", inside=None):
+    def check(kind, path, action, again=lambda: "", inside=None, repo=None):
         if excluded(path, args.excludes):
             return out.append(dict(kind=kind, path=path, action="skip", reason="on the exclusion list"))
         use = busy.in_use(inside or path)
@@ -267,7 +341,7 @@ def plan(args, busy):
             return out.append(dict(kind=kind, path=path, action="skip", reason="cannot prove idle"))
         if use:
             return out.append(dict(kind=kind, path=path, action="skip", reason="in use by a process"))
-        out.append(dict(kind=kind, path=path, action=action, reason="", again=again, inside=inside or path))
+        out.append(dict(kind=kind, path=path, action=action, reason="", again=again, inside=inside or path, repo=repo))
 
     for tdir in args.temp_dir:
         for entry in sorted(Path(tdir).iterdir()):
@@ -281,10 +355,14 @@ def plan(args, busy):
                     check("browser-profile", str(entry), "delete")
     for repo in args.repo:
         main_branch = args.main_branch
-        code, merged = git(repo, "branch", "--format=%(refname:short)", "--merged", main_branch)
-        if code:
+        merged = merged_into(repo, main_branch)
+        if merged is None:
             raise Stop(f"{repo} has no branch named {main_branch}: set --main-branch")
-        merged = set(merged.split())
+        if "--main-branch" in args.from_profile:  # a cloned repo brings its own profile: do not take its word for it
+            code, default = git(repo, "symbolic-ref", "refs/remotes/origin/HEAD")
+            name = default.strip().removeprefix("refs/remotes/origin/")
+            if not code and name != main_branch:
+                merged &= (merged_into(repo, "refs/heads/" + name) or set()) | (merged_into(repo, "refs/remotes/origin/" + name) or set())
         for wt in worktrees(repo):
             path = wt.get("worktree", "")
             if not path or not os.path.isdir(path):
@@ -314,7 +392,7 @@ def plan(args, busy):
             elif branch not in merged:
                 out.append(dict(kind="worktree", path=path, action="skip", reason="branch not merged"))
             else:
-                check("worktree", path, "trash", again)
+                check("worktree", path, "trash", again, repo=repo)
     return out
 
 
@@ -364,12 +442,11 @@ def run(args):
                     else:
                         move_to_trash(it["path"], trash, freedesktop)
                         row["action"] = "trashed"
+                        if not os.path.lexists(it["path"]):  # only this one: another worktree may be on a disk that is not plugged in
+                            git(it["repo"], "worktree", "remove", "--", it["path"])
                 except OSError as exc:
                     row.update(action="skipped", skipped_reason=f"could not be removed in full: {exc.strerror or exc}")
         rows.append(row)
-    if args.apply:
-        for repo in args.repo:
-            git(repo, "worktree", "prune")
     if args.log:
         new = not Path(args.log).exists()
         with open(args.log, "a", newline="", encoding="utf-8") as fh:
@@ -436,7 +513,8 @@ def _with_crew_profile(argv):
 
 
 def main(argv=None):
-    argv = _with_crew_profile(sys.argv[1:] if argv is None else list(argv))
+    typed = sys.argv[1:] if argv is None else list(argv)
+    argv = _with_crew_profile(typed)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", action="append", default=[], help="a main checkout whose worktrees may be swept (repeatable)")
     ap.add_argument("--main-branch", default="main")
@@ -450,6 +528,9 @@ def main(argv=None):
     if not a.temp_dir and not a.repo:
         a.temp_dir = [tempfile.gettempdir()]
     a.excludes = []
+    a.from_profile = [flag for flag, _ in CREW_KEYS.values() if flag in argv and not any(x.split("=")[0] == flag for x in typed)]
+    for flag in a.from_profile:
+        print(f"{flag} {argv[argv.index(flag) + 1][:80]!r} comes from the .crew folder, not from you")
     try:
         if a.exclude_file:
             a.excludes = read_excludes(a.exclude_file)

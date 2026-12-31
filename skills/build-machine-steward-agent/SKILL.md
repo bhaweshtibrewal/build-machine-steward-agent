@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/build-machine-steward-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Build Machine Steward Agent

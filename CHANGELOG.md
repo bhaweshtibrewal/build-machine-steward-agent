@@ -2,6 +2,14 @@
 
 All notable changes to Build machine steward are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- Fixed: `disk_map.py` and the dry run of `sweep.py` ran `git status` in the folders they looked at. A folder that came from somebody else can name a program in its own `.git/config`, and `git status` starts it. Both scripts now read git without starting any such program and compare the content of the files themselves.
+- Fixed: `sweep.py --apply` always cleaned up the records of all missing worktrees, also when nothing was moved. A worktree on a disk that was not plugged in was broken afterwards. Now only the record of the worktree that was moved goes. If this happened to you: `git worktree repair <path>` may help, and commits made without a branch can still be found with `git fsck --lost-found` for a while.
+- Fixed: a main branch named in `.crew/profile.md` was used without a word. In a cloned repo that file is somebody else's, and unmerged work could count as merged. The sweep now prints what came from the `.crew` folder, and work must also be in the branch that `origin/HEAD` names. Type `--main-branch` to decide yourself.
+- Fixed: a staged change that was undone in the file, an edit hidden with `git update-index --assume-unchanged` and a worktree that lost its link to the repo counted as clean. They stay now.
+- Changed: a worktree with a submodule or with files that go through a filter (Git LFS) is always skipped. Git cannot say for sure that all is committed there without starting a program.
+
 ## v0.6.0
 
 - New: `scripts/disk_map.py` shows what fills a developer's disk: about 25 known places and idle project folders, each with its

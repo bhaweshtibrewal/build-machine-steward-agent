@@ -16,6 +16,7 @@ Three groups:
 --need adds up only what a command removes in full. A command that removes the unused part counts as 0, because how much
 that is shows only after it ran. GB are 1,000,000,000 bytes, as macOS shows them.
 
+No program named in a project's git config is started, so an edit in a file kept with Git LFS does not count as a change.
 What it does not see: Windows, other users, network disks, Time Machine snapshots and projects outside --projects. Files
 that share blocks (copies made by pnpm or uv on APFS) count in full, so the real gain can be smaller.
 Exit codes: 0 map printed, 1 --need cannot be reached without group 3, 2 nothing could be read or an input is wrong.
@@ -31,7 +32,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sweep import Busy, git  # noqa: E402
+from sweep import Busy, git, not_committed  # noqa: E402
 
 GB = 1e9
 # key, group, places under the home folder (macOS and Linux), variable that moves it, command, "all", "part" or "pick" (one by one), what it costs,
@@ -161,7 +162,7 @@ def projects(roots, idle_days, today, home=None):
                 why = "no git history here, so nothing proves it is idle"
             elif code or tracked:
                 why = "git tracks files in it"
-            elif git(folder, "status", "--porcelain", "--", ".") != (0, ""):
+            elif not_committed(folder) != set():
                 why = "changes that are not committed: somebody works here"
             elif (today - when).days < idle_days:
                 why = f"last commit {when:%Y-%m-%d}: in use"
