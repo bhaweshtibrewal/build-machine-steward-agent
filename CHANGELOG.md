@@ -2,6 +2,11 @@
 
 All notable changes to Build machine steward are listed here. Versions follow semantic versioning.
 
+## v0.6.3
+
+- The public text no longer names specific AI tools: it says any AI assistant or agent.
+- The checks on GitHub also run on Python 3.9, the Python that comes with a Mac.
+
 ## v0.6.2
 
 - The page has a new title: "Build Machine Steward: find out what fills your disk and what can go". What it runs in stands in the first line under it.

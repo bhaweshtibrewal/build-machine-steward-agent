@@ -1,5 +1,5 @@
 {
-  "description": "Build Machine Steward Agent: AI build machine maintenance agent, a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It maps what fills your disk with a command and a cost per place, adds up the shortest list that frees enough and sweeps finished worktrees as a dry run first. Apache-2.0.",
+  "description": "Build Machine Steward Agent: AI build machine maintenance agent, a free, open-source AI agent skill for any AI assistant or agent. It maps what fills your disk with a command and a cost per place, adds up the shortest list that frees enough and sweeps finished worktrees as a dry run first. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/build-machine-steward-agent/",
   "topics": [
     "build-machine",
@@ -12,16 +12,13 @@
     "log-analysis",
     "automation",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "open-source",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
